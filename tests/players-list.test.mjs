@@ -96,6 +96,10 @@ test("rowTier: a prospect never named to a senior squad says its tier on the thi
   const prospect = { is_prospect: true, youth_level: "U21", last_named: null };
   assert.deepEqual(rowTier(prospect, true), { tierInDetails: false, tierLine: true });    // Involvement, inside a band
   assert.deepEqual(rowTier(prospect, false), { tierInDetails: false, tierLine: true });   // A–Z
+  // with no youth level ("Prospect · Youth") the same layout (2026-11-29: it kept the old one)
+  const noLevel = { is_prospect: true, youth_level: null, last_named: null };
+  assert.deepEqual(rowTier(noLevel, true), { tierInDetails: false, tierLine: true });
+  assert.deepEqual(rowTier(noLevel, false), { tierInDetails: false, tierLine: true });
   // a prospect already named to a senior squad keeps "Last named"; its tier leads the details line
   const named = { is_prospect: true, youth_level: "U20", last_named: { date: "2026-11-17" } };
   assert.deepEqual(rowTier(named, true), { tierInDetails: true, tierLine: false });
