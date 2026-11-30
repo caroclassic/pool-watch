@@ -8,7 +8,6 @@
   /* signals, one job each: coral = Must-watch only (and the logo's XI); blue = live; teal = on the pitch */
   --accent: #A13D2C; --live: #2E4FA3;
   --on-pitch: #DCE9E4; --on-pitch-line: #B5D0C6; --on-pitch-ink: #1F5E50;
-  --starter-fill: rgba(128, 128, 128, .18);   /* the neutral fill the on-pitch tint replaces (fallback) */
   --mark-rule: #E8806C; --focus: var(--ink);
   --shadow-card: 0 1px 0 rgba(0,0,0,.04);
 
@@ -189,10 +188,9 @@ h1.brand a { text-decoration: none; }
   background: var(--card); color: var(--ink); font: 600 0.875rem var(--font-text); text-align: left; cursor: pointer; }
 .chip:hover { border-color: var(--dim); }
 .chip-word { font: 700 0.625rem var(--font-display); text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
-/* On the pitch (Starts / Started, Subbed on): the teal tint, ON PROBATION until the closed beta's chip test
-   (Fixed decision 12 as amended 2026-11-27). To drop it, swap the first line below for the commented one. */
+/* On the pitch (Starts / Started, Subbed on): the teal tint (Fixed decision 12, kept 2026-11-30 after the family and
+   friends feedback). */
 :root { --pitch-fill: var(--on-pitch); --pitch-line: var(--on-pitch-line); --pitch-ink: var(--on-pitch-ink); }
-/* :root { --pitch-fill: var(--starter-fill); --pitch-line: var(--line); --pitch-ink: var(--ink); } */
 .chip-starts, .chip-subbed_on { background: var(--pitch-fill); border-color: var(--pitch-line); --mark: var(--pitch-ink); }
 .chip-starts .chip-word, .chip-subbed_on .chip-word { color: var(--pitch-ink); }
 /* Off the pitch is quieter: the name dims; not in squad is struck through. The name is never coloured. */
