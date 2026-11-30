@@ -87,7 +87,9 @@ test("the beacon loads only on statesidexi.com, deferred, with its config on the
     const added = [];
     const el = { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
     const document = { createElement: (t) => (el.tag = t, el), body: { appendChild: (e) => added.push(e) } };
-    new Function("location", "document", l)({ hostname }, document);
+    const href = `https://${hostname}/`;
+    new Function("location", "document", "localStorage", "history", l)(
+      { hostname, href, search: "" }, document, new Store(), { state: null, replaceState() {} });
     return added;
   };
   const [b] = run("statesidexi.com");
@@ -95,6 +97,40 @@ test("the beacon loads only on statesidexi.com, deferred, with its config on the
   assert.deepEqual(JSON.parse(b.attrs["data-cf-beacon"]), { token: TOKEN });
   for (const h of ["www.statesidexi.com", "localhost", "127.0.0.1", "ambitious-ocean-0f58a8310.4.azurestaticapps.net", "caroclassic.github.io"])
     assert.equal(run(h).length, 0, `${h} does not load it`);
+});
+
+class Store {
+  constructor(o = {}) { this.m = new Map(Object.entries(o)); }
+  getItem(k) { return this.m.has(k) ? this.m.get(k) : null; }
+  setItem(k, v) { this.m.set(k, String(v)); }
+  removeItem(k) { this.m.delete(k); }
+}
+
+test("a device can opt out of the analytics: ?noanalytics=1 once, ?noanalytics=0 to undo (2026-11-30)", () => {
+  const l = loader(readFileSync(new URL("index.html", root), "utf8"));
+  // One visit to `url` with `store` as the browser's storage: did it load the beacon, and what is the address after?
+  const visit = (url, store) => {
+    const added = [], replaced = [];
+    const u = new URL(url);
+    const el = { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
+    const document = { createElement: () => el, body: { appendChild: (e) => added.push(e) } };
+    const history = { state: { keep: 1 }, replaceState: (s, _t, to) => replaced.push([s, to]) };
+    new Function("location", "document", "localStorage", "history", l)({ hostname: u.hostname, href: url, search: u.search }, document, store, history);
+    return { counted: added.length === 1, address: replaced.length ? replaced[0][1] : null, state: replaced.length ? replaced[0][0] : null };
+  };
+  const store = new Store();
+  assert.equal(visit("https://statesidexi.com/", store).counted, true);                      // counted by default
+  const off = visit("https://statesidexi.com/?noanalytics=1", store);
+  assert.deepEqual(off, { counted: false, address: "/", state: { keep: 1 } });               // not counted; the address loses the flag
+  assert.equal(store.getItem("sxi.noanalytics"), "1");
+  assert.equal(visit("https://statesidexi.com/players.html", store).counted, false);         // and every later visit on this device
+  const other = visit("https://statesidexi.com/?noanalytics=1&x=2#d", new Store());
+  assert.equal(other.address, "/?x=2#d");                                                    // any other part of the address is kept
+  const on = visit("https://statesidexi.com/?noanalytics=0", store);
+  assert.equal(on.counted, true); assert.equal(store.getItem("sxi.noanalytics"), null);       // counted again
+  // storage that throws (private mode, blocked site data): the visit is counted, as before this existed
+  const broken = { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); }, removeItem() {} };
+  assert.equal(visit("https://statesidexi.com/?noanalytics=1", broken).counted, true);
 });
 
 test("no page loads any other outside script", () => {

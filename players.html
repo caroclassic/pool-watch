@@ -86,6 +86,6 @@
 <noscript><p class="wrap">Stateside XI needs JavaScript to show the player pool. Turn it on in your browser settings and reload.</p></noscript>
 <script type="module" src="js/players-app.js?v=3438946723"></script>
 <!-- Cloudflare Web Analytics: page views only, no cookies; loaded only on the public domain (not local copies or test hosts) -->
-<script>(function(){if(location.hostname!=="statesidexi.com")return;var b=document.createElement("script");b.defer=true;b.src="https://static.cloudflareinsights.com/beacon.min.js";b.setAttribute("data-cf-beacon",'{"token": "f8bee1618b654a2880278360fbfb6a67"}');document.body.appendChild(b)})()</script>
+<script>(function(){if(location.hostname!=="statesidexi.com")return;try{var k="sxi.noanalytics",q=new URLSearchParams(location.search).get("noanalytics");if(q==="1")localStorage.setItem(k,"1");if(q==="0")localStorage.removeItem(k);if(q!==null){var u=new URL(location.href);u.searchParams.delete("noanalytics");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}if(localStorage.getItem(k)==="1")return}catch(e){}var b=document.createElement("script");b.defer=true;b.src="https://static.cloudflareinsights.com/beacon.min.js";b.setAttribute("data-cf-beacon",'{"token": "f8bee1618b654a2880278360fbfb6a67"}');document.body.appendChild(b)})()</script>
 </body>
 </html>
