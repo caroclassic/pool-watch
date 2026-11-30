@@ -213,7 +213,7 @@ async function loadMatches() {
 }
 
 function boot() {
-  clear($("scope")).append("The USMNT player pool, ranked by ", term("squad involvement", "involvement"), ". ", term("Follow", "follow"), " a player to pin his matches to the top of Matches.");
+  clear($("scope")).append("The USMNT player pool, ordered by ", term("squad involvement", "involvement"), ". ", term("Follow", "follow"), " a player to pin his matches to the top of Matches.");
   mountThemeButton($("theme-btn"), storage);
   $("legend-btn").addEventListener("click", (e) => legendSheet({ from: e.currentTarget }));
   $("follow-btn").addEventListener("click", (e) => openFollowing(e.currentTarget));

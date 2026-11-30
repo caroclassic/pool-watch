@@ -86,7 +86,7 @@ export function playerSheet(p, id, { followed, onToggle, now, from }) {
           p.position || p.club ? h("p", { class: "dim" }, [p.position, p.club].filter(Boolean).join(" · ")) : null,
           ageLine(p) ? h("p", { class: "dim" }, ageLine(p)) : null)),
       h("p", { class: `last-named${ln.muted ? " is-muted" : ""}` }, ln.text, ln.rel ? ` · ${ln.rel}` : ""),
-      h("p", { class: "dim small" }, "Named = in the matchday squad, including unused substitutes."));
+      h("p", { class: "dim small" }, "“Named” means in the matchday squad, including unused substitutes."));
   } else {
     body.push(h("p", { class: "dim" }, "This player isn't in the pool list right now."));
   }
@@ -186,7 +186,7 @@ export function saveSheet({ follows, players, onImport, from, baseUrl }) {
       onImport(ids);
     } }, "Import"),
     msg,
-    h("p", { class: "dim small" }, "On iPhone, adding this site to your Home Screen stops Safari clearing your follows after a week away."),
+    h("p", { class: "dim small" }, "On iPhone, Safari can clear your follows after a week away. A Home Screen icon keeps them, but it can start with an empty list: copy the code above and paste it in the icon's version under “Have a code?”."),
   ], { from });
 }
 
