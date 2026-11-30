@@ -73,3 +73,15 @@ test("sheets are sized to the visible screen (dvh, with a vh fallback): the clos
   assert.match(sheet, /max-height: 88vh; max-height: 88dvh;/);
   for (const m of css.matchAll(/[^{}]*\{[^}]*\b\d+vh\b[^}]*\}/g)) assert.match(m[0], /\d+dvh/, m[0].trim().slice(0, 80));
 });
+
+test("an open sheet starts on its scrolling body and locks the page behind it (2026-11-30)", () => {
+  // Brave on iPhone: the Legend opened with ✕ highlighted, and a swipe scrolled the page behind instead of the sheet.
+  const js = readFileSync(new URL("js/ui/sheets.js", root), "utf8");
+  assert.match(js, /querySelector\("\.sheet-body"\)\.focus\(/);
+  assert.doesNotMatch(js, /querySelector\("\.sheet-close"\)\.focus\(/);
+  assert.match(js, /classList\.add\("sheet-open"\)/);
+  assert.match(js, /if \(!dlg\.open\) document\.documentElement\.classList\.remove\("sheet-open"\)/);
+  assert.match(css, /html\.sheet-open, html\.sheet-open body \{ overflow: hidden; \}/);
+  assert.match(/\.sheet-body \{[^}]*\}/.exec(css)[0], /overscroll-behavior: contain/);
+  assert.match(/\.sheet-bar \{[^}]*\}/.exec(css)[0], /touch-action: none/);   // a swipe on the title bar moves nothing
+});

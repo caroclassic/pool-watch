@@ -22,6 +22,8 @@ function ensure() {
     const el = typeof opener === "function" ? opener() : opener;
     if (el && el.isConnected) el.focus();
     opener = null;
+    // Unlock the page, unless another sheet opened meanwhile (close() fires this event a moment later).
+    if (!dlg.open) document.documentElement.classList.remove("sheet-open");
   });
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });   // tap the backdrop
   window.addEventListener("popstate", () => { if (dlg.open && pushed) { pushed = false; dlg.close(); } });
@@ -40,9 +42,13 @@ export function openSheet(title, body, { from = null, onClose = null } = {}) {
       h("button", { type: "button", class: "sheet-close icon-btn", "aria-label": "Close", onclick: () => d.close() }, icon("close"))),
     h("div", { class: "sheet-body", tabindex: "0" }, body));
   d.showModal();
+  // While a sheet is open the page behind it does not scroll (a swipe on a phone went through to it; 2026-11-30).
+  document.documentElement.classList.add("sheet-open");
   history.pushState({ sheet: true }, "");
   pushed = true;
-  d.querySelector(".sheet-close").focus();
+  // Focus starts on the sheet's scrolling body, not the close button (2026-11-30): it can scroll at once, and the
+  // ✕ is not shown highlighted. The dialog is named by its title, so a screen reader still announces it.
+  d.querySelector(".sheet-body").focus({ preventScroll: true });
   return { el: d, close: () => d.open && d.close(), closeThen: (fn) => closeSheetThen(fn), replace: (...nodes) => clear(d.querySelector(".sheet-body")).append(...nodes.flat(Infinity).filter(Boolean)) };
 }
 
