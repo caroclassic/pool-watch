@@ -213,7 +213,10 @@ h1.brand a { text-decoration: none; }
 .note { margin: 8px 0 0; font-size: 0.875rem; color: var(--dim); font-style: italic; }
 
 /* sheet */
-.sheet { border: 0; padding: 0; width: min(100%, 560px); max-width: 100%; max-height: 88vh; margin: auto auto 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg); color: var(--ink); overflow: hidden; }
+/* max-height in dvh (2026-11-30): 88vh is measured with the browser's toolbars hidden, so where they stay on screen
+   (Brave on iPhone) a tall sheet such as the Legend was taller than the visible area and its title bar, with the
+   close button, sat above the top of the screen. dvh follows the visible area; vh stays as the fallback. */
+.sheet { border: 0; padding: 0; width: min(100%, 560px); max-width: 100%; max-height: 88vh; max-height: 88dvh; margin: auto auto 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg); color: var(--ink); overflow: hidden; }
 @media (min-width: 640px) { .sheet { margin: auto; border-radius: var(--radius-xl); } }
 .sheet::backdrop { background: rgba(0,0,0,.45); }
 .sheet[open] { display: flex; flex-direction: column; animation: rise .18s ease-out; }

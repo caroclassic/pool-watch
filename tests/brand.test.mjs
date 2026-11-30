@@ -65,3 +65,11 @@ test("every page uses the XI mark: 16 px master, 32 px mark, 180 px home-screen 
   }
   for (const f of ["favicon-16.png", "favicon-32.png", "apple-touch-icon.png"]) assert.ok(readFileSync(new URL(f, root)).length > 50, f);
 });
+
+test("sheets are sized to the visible screen (dvh, with a vh fallback): the close button never sits off-screen", () => {
+  // 2026-11-30: on Brave for iPhone the Legend's title bar, with ✕, was above the top of the screen (88vh counts the
+  // browser's hidden toolbars). No rule may size anything in plain vh without a dvh line after it.
+  const sheet = /\.sheet \{[^}]*\}/.exec(css)[0];
+  assert.match(sheet, /max-height: 88vh; max-height: 88dvh;/);
+  for (const m of css.matchAll(/[^{}]*\{[^}]*\b\d+vh\b[^}]*\}/g)) assert.match(m[0], /\d+dvh/, m[0].trim().slice(0, 80));
+});
