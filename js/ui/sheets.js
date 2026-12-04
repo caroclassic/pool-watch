@@ -155,7 +155,7 @@ export function legendSheet({ from }) {
   const body = LEGEND.map((s) => h("section", { class: "legend-sec" },
     h("h3", null, s.title),
     h("dl", null, s.rows.flatMap(([k, v]) => [h("dt", null, marker(k)), h("dd", null, v)])),
-    s.note ? h("p", { class: "dim small" }, s.note) : null));
+    s.note ? h("p", { class: "dim small legend-note" }, s.note) : null));
   body.push(h("p", { class: "dim small" }, ET_NOTE));
   body.push(h("p", { class: "legend-about" }, h("a", { href: "about.html" }, "How it works")));   // the header ⓘ opens this sheet; About is one more tap
   return openSheet("Legend", body, { from });

@@ -83,7 +83,7 @@ export const LEGEND = [
     ["MUST-WATCH", "A big match for the pool: heavy pool involvement expected, or confirmed in the lineup."],
     ["WORTH A LOOK", "Pool players in action, worth catching if you can."],
     ["(no label)", "Pool players are involved, with a smaller expected role."],
-  ], note: "Levels are fixed, not a daily ranking, so some days have no Must-watch matches. Before lineups, levels assume expected players play. They update when lineups are confirmed, and during a match as players come on or off (some competitions only). After full time, a card shows the highest level the match reached." },
+  ], note: "Levels are fixed, not a daily ranking, so some days have no Must-watch matches. Before lineups are out, a level is based on how regularly each pool player has been playing for his club. They update when lineups are confirmed, and during a match as players come on or off (some competitions only). After full time, a card shows the highest level the match reached." },
   { title: "Players in a match", rows: [
     ["Name only", "Lineups aren't out yet. A listed player is expected to be involved."],
     ["● Starts / Started", "In the starting lineup. Started once the match has kicked off."],

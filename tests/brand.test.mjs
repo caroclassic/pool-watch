@@ -85,3 +85,9 @@ test("an open sheet starts on its scrolling body and locks the page behind it (2
   assert.match(/\.sheet-body \{[^}]*\}/.exec(css)[0], /overscroll-behavior: contain/);
   assert.match(/\.sheet-bar \{[^}]*\}/.exec(css)[0], /touch-action: none/);   // a swipe on the title bar moves nothing
 });
+
+test("a Legend section's note has space above it, apart from the last explanation (2026-12-04)", () => {
+  const js = readFileSync(new URL("js/ui/sheets.js", root), "utf8");
+  assert.match(js, /class: "dim small legend-note" \}, s\.note/);
+  assert.match(css, /\.legend-sec \.legend-note \{ margin-top: 14px; \}/);
+});
