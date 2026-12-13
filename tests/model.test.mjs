@@ -297,7 +297,7 @@ test("overdue 'scheduled' match: probable in Live now (30 min–3 h), then Earli
   const d1 = day(iso(0, -31 * 60));
   assert.equal(d1.live.length, 1);
   assert.equal(d1.live[0].header.kind, "unconfirmed");
-  assert.match(d1.live[0].header.text, /^Probably in progress · status not confirmed$/);
+  assert.equal(d1.live[0].header.text, "Status not confirmed");   // never "Probably in progress" (2026-12-13)
   // 3 h: Earlier, dimmed, still says status not confirmed
   const d2 = day(iso(-3));
   assert.equal(d2.live.length, 0); assert.equal(d2.earlier.length, 1);
@@ -305,7 +305,7 @@ test("overdue 'scheduled' match: probable in Live now (30 min–3 h), then Earli
   // a confirmed live match at 3.5 h is NOT dropped; confirmed postponed stays disrupted
   assert.equal(day(iso(-3.5), "live").live.length, 1);
   assert.equal(day(iso(-3.5), "postponed").disrupted.length, 1);
-  // a dead status feed must not produce a "probably in progress" claim in Live now
+  // a dead status feed must not put an unconfirmed match in Live now
   const stale = day(iso(0, -31 * 60), "scheduled", { statusFeed: sfeed({}, { at: iso(-2) }) });
   assert.equal(stale.live.length, 0); assert.equal(stale.rest[0].header.kind, "stale");
 });

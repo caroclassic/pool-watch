@@ -252,7 +252,9 @@ function statusHeader(v, fresh, now, tz) {
   }
   const od = overdueState(v, now);
   if (od) {
-    return { kind: "unconfirmed", text: od === "probable" ? "Probably in progress · status not confirmed" : "Status not confirmed" };
+    // One wording for both stages (2026-12-13): "Probably in progress" claimed play the feed had not confirmed,
+    // and showed for a match that was not being played at all (Celtic v Hibernian, moved for a cup final).
+    return { kind: "unconfirmed", text: "Status not confirmed" };
   }
   if (v.lineupsConfirmed) return { kind: "lineups", text: "Lineups confirmed ✓" };
   // A competition whose lineups rarely reach us: say so on the card, at every point before kickoff, instead of the
@@ -291,7 +293,7 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
  *   halted     "Interrupted" / "Suspended", alone, in ink
  *   full_time / postponed / cancelled: the word; the kickoff moves to the metadata line (struck when not played),
  *              and a long match's "After extra time" / "On penalties" follows it there
- * Unconfirmed states ("Probably in progress", "Status as of …") keep the kickoff time: the head line says the rest.
+ * Unconfirmed states ("Status not confirmed", "Status as of …") keep the kickoff time: the head line says the rest.
  */
 export function timeColumn(v, header, k) {
   const meta = (struck = false, extra = null) => ({ text: k.text, struck, extra });

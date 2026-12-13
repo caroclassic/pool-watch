@@ -98,7 +98,7 @@ export const LEGEND = [
     ["Lineups confirmed ✓", "Lineups are in: who starts and who's on the bench is confirmed."],
     ["Lineups usually unavailable", "This competition rarely publishes lineups to our data source, so names stay as expected players and won't change to Starts or Bench."],
     ["LIVE · 2nd half", "In progress, with the part of the match when we know it: 1st half, Half-time, 2nd half, Extra time, ET break, Penalties. Interrupted or Suspended when play has stopped. We don't show scores or minutes."],
-    ["Probably in progress · status not confirmed", "Kickoff was over 30 minutes ago but our feed hasn't confirmed the match yet. After 3 hours it moves to Earlier."],
+    ["Status not confirmed", "Kickoff was over 30 minutes ago but our feed hasn't confirmed the match yet. After 3 hours it moves to Earlier."],
     ["Full time", "Finished. On today's page it moves to the Earlier group. \"After extra time\" or \"On penalties\" follows the kickoff time when it went that far."],
     ["Postponed / Cancelled", "Not being played as scheduled."],
     ["Where to watch", "U.S. listings only. A card names one provider; the link lists every one. Listings appear about a week ahead, and a match without one shows nothing."],
