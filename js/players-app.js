@@ -3,7 +3,7 @@
 
 import { dataBase, FULL_REFRESH_MS } from "./config.js";
 import { createHttpSource } from "./data.js";
-import { createStorage, createFollowsStore, createFlags, readLegacyFollows } from "./storage.js";
+import { createStorage, createFollowsStore, keepFollowsFresh, createFlags, readLegacyFollows } from "./storage.js";
 import { indexPlayers, tierLabel, lastNamedLine, ageLine, rowTier } from "./players-model.js";
 import { mergeFeeds, nextMatchFor } from "./model.js";
 import { prepare, visible, missingFollows, initials, involvementBands, FILTERS, FILTER_LABEL } from "./players-list.js";
@@ -218,7 +218,7 @@ function boot() {
   $("legend-btn").addEventListener("click", (e) => legendSheet({ from: e.currentTarget }));
   $("follow-btn").addEventListener("click", (e) => openFollowing(e.currentTarget));
   follows.subscribe(render);
-  window.addEventListener("storage", () => location.reload());   // another tab changed follows
+  keepFollowsFresh(follows);   // updates the list in place: a page reload here lost the search, the filter and any open sheet
   const h0 = parseHash(location.hash);
   load().then(() => {
     const ids = h0.f ? decodeShare(h0.f) : null;

@@ -40,6 +40,57 @@ test("merge and replace", () => {
   assert.deepEqual([...s.ids()].sort(), ["8", "9"]);
 });
 
+// Two tabs (or a page the Back button brought back) each hold a copy of the list. Until 2026-12-30 each wrote its whole
+// copy over the other's, so a follow made in one tab was lost by the next follow in another.
+test("two tabs: a change in one never undoes a change in the other", () => {
+  const win = fakeWin(), tab = () => S.createFollowsStore(S.createStorage(win)), saved = () => [...tab().ids()];
+  const a = tab(), b = tab();
+  a.add("1"); b.add("2");
+  assert.deepEqual(saved(), ["1", "2"], "follow in each");
+  a.add("3");
+  assert.deepEqual(saved(), ["1", "2", "3"], "and back in the first");
+  b.remove("1"); a.add("4");
+  assert.deepEqual(saved(), ["2", "3", "4"], "an unfollow is not brought back");
+  b.merge(["5", "2"]);
+  assert.deepEqual(saved(), ["2", "3", "4", "5"], "a share link's Merge");
+  a.replace(["9"]);
+  assert.deepEqual(saved(), ["9"], "Replace still replaces everything");
+});
+
+test("a player already followed in another tab: nothing is doubled, and the page is told", () => {
+  const win = fakeWin(), a = S.createFollowsStore(S.createStorage(win)), b = S.createFollowsStore(S.createStorage(win));
+  let told = 0; b.subscribe(() => told++);
+  a.add("1");
+  assert.equal(b.add("1"), false);
+  assert.deepEqual([b.count(), told], [1, 1]);
+});
+
+test("the page catches up when another tab saves, or when the Back button brings it back", () => {
+  const win = fakeWin(), on = {};
+  win.addEventListener = (k, fn) => { on[k] = fn; };
+  const a = S.createFollowsStore(S.createStorage(win)), b = S.createFollowsStore(S.createStorage(win));
+  let told = 0; b.subscribe(() => told++);
+  S.keepFollowsFresh(b, win);
+  a.add("1");
+  on.storage({ key: "sxi.theme" }); assert.equal(b.count(), 0, "another setting is not a follow");
+  on.storage({ key: "sxi.follows" }); assert.deepEqual([b.count(), told], [1, 1]);
+  on.storage({ key: "sxi.follows" }); assert.equal(told, 1, "nothing new: no redraw");
+  a.add("2");
+  on.pageshow({ persisted: false }); assert.equal(b.count(), 1);
+  on.pageshow({ persisted: true }); assert.equal(b.count(), 2);
+});
+
+test("where saving fails, follows made on this page are not dropped by the re-read", () => {
+  const win = fakeWin(); let full = false; const set = win.localStorage.setItem;
+  win.localStorage.setItem = (k, v) => { if (full) throw new Error("quota"); set(k, v); };
+  const s = S.createFollowsStore(S.createStorage(win));
+  s.add("1"); full = true; s.add("2"); s.add("3");
+  assert.deepEqual([...s.ids()], ["1", "2", "3"]);
+  const m = S.createFollowsStore(S.createStorage(brokenWin));
+  m.add("1"); m.add("2");
+  assert.deepEqual([...m.ids()], ["1", "2"]);
+});
+
 test("subscribers are told; a throwing listener does not break saving", () => {
   const s = S.createFollowsStore(S.createStorage(fakeWin()));
   let n = 0; s.subscribe(() => { throw new Error("x"); }); s.subscribe(() => { n += 1; });

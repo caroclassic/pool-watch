@@ -9,24 +9,24 @@
 <script type="importmap">
 {
  "imports": {
-  "./js/app.js": "./js/app.js?v=86ff94a20c",
-  "./js/config.js": "./js/config.js?v=86ff94a20c",
-  "./js/copy.js": "./js/copy.js?v=86ff94a20c",
-  "./js/data.js": "./js/data.js?v=86ff94a20c",
-  "./js/model.js": "./js/model.js?v=86ff94a20c",
-  "./js/players-app.js": "./js/players-app.js?v=86ff94a20c",
-  "./js/players-list.js": "./js/players-list.js?v=86ff94a20c",
-  "./js/players-model.js": "./js/players-model.js?v=86ff94a20c",
-  "./js/storage.js": "./js/storage.js?v=86ff94a20c",
-  "./js/theme.js": "./js/theme.js?v=86ff94a20c",
-  "./js/time.js": "./js/time.js?v=86ff94a20c",
-  "./js/ui/calendar.js": "./js/ui/calendar.js?v=86ff94a20c",
-  "./js/ui/card.js": "./js/ui/card.js?v=86ff94a20c",
-  "./js/ui/dom.js": "./js/ui/dom.js?v=86ff94a20c",
-  "./js/ui/icons.js": "./js/ui/icons.js?v=86ff94a20c",
-  "./js/ui/popover.js": "./js/ui/popover.js?v=86ff94a20c",
-  "./js/ui/sheets.js": "./js/ui/sheets.js?v=86ff94a20c",
-  "./js/ui/strip.js": "./js/ui/strip.js?v=86ff94a20c"
+  "./js/app.js": "./js/app.js?v=7fccebaa51",
+  "./js/config.js": "./js/config.js?v=7fccebaa51",
+  "./js/copy.js": "./js/copy.js?v=7fccebaa51",
+  "./js/data.js": "./js/data.js?v=7fccebaa51",
+  "./js/model.js": "./js/model.js?v=7fccebaa51",
+  "./js/players-app.js": "./js/players-app.js?v=7fccebaa51",
+  "./js/players-list.js": "./js/players-list.js?v=7fccebaa51",
+  "./js/players-model.js": "./js/players-model.js?v=7fccebaa51",
+  "./js/storage.js": "./js/storage.js?v=7fccebaa51",
+  "./js/theme.js": "./js/theme.js?v=7fccebaa51",
+  "./js/time.js": "./js/time.js?v=7fccebaa51",
+  "./js/ui/calendar.js": "./js/ui/calendar.js?v=7fccebaa51",
+  "./js/ui/card.js": "./js/ui/card.js?v=7fccebaa51",
+  "./js/ui/dom.js": "./js/ui/dom.js?v=7fccebaa51",
+  "./js/ui/icons.js": "./js/ui/icons.js?v=7fccebaa51",
+  "./js/ui/popover.js": "./js/ui/popover.js?v=7fccebaa51",
+  "./js/ui/sheets.js": "./js/ui/sheets.js?v=7fccebaa51",
+  "./js/ui/strip.js": "./js/ui/strip.js?v=7fccebaa51"
  }
 }
 </script>
@@ -52,8 +52,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/archivo-narrow-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=86ff94a20c">
-<link rel="stylesheet" href="css/app.css?v=86ff94a20c">
+<link rel="stylesheet" href="css/fonts.css?v=7fccebaa51">
+<link rel="stylesheet" href="css/app.css?v=7fccebaa51">
 </head>
 <body>
 <div class="wrap">
@@ -75,7 +75,7 @@ import { ABOUT, FEEDBACK_EMAIL, FEEDBACK_SUBJECT, DISCLAIMER } from "./js/copy.j
 import { h, rich } from "./js/ui/dom.js";
 import { createStorage } from "./js/storage.js";
 import { mountThemeButton } from "./js/theme.js";
-import { createFollowsStore } from "./js/storage.js";
+import { createFollowsStore, keepFollowsFresh } from "./js/storage.js";
 import { createHttpSource } from "./js/data.js";
 import { dataBase } from "./js/config.js";
 import { indexPlayers } from "./js/players-model.js";
@@ -88,6 +88,7 @@ const follows = createFollowsStore(storage, () => new Date());
 const followBtn = document.getElementById("follow-btn");
 const showCount = () => setFollowButton(followBtn, document.getElementById("follow-count"), follows.count());
 follows.subscribe(showCount); showCount();
+keepFollowsFresh(follows);
 document.getElementById("legend-btn").addEventListener("click", (e) => legendSheet({ from: e.currentTarget }));
 let players = null;
 followBtn.addEventListener("click", async (e) => {

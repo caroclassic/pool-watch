@@ -63,11 +63,21 @@ export function migrate(raw) {
 
 export function createFollowsStore(storage, now = () => new Date()) {
   let state = migrate(storage.get(FOLLOWS_KEY));
+  let saved = true;            // false once a save did not reach localStorage: this page's copy is then the newer one
   const subs = new Set();
 
+  const tell = () => subs.forEach((fn) => { try { fn(); } catch { /* a listener must not break the store */ } });
   const save = () => {
-    if (!state.readOnly) storage.set(FOLLOWS_KEY, JSON.stringify({ v: VERSION, follows: state.follows }));
-    subs.forEach((fn) => { try { fn(); } catch { /* a listener must not break the store */ } });
+    if (!state.readOnly) saved = storage.set(FOLLOWS_KEY, JSON.stringify({ v: VERSION, follows: state.follows })) !== false;
+    tell();
+  };
+  // Another tab may have saved since this page last read, and saving writes the whole list: read it again before every
+  // change, or this page's older copy erases what the other tab did (fixed 2026-12-30). True when the list was different.
+  const sync = () => {
+    if (state.readOnly || !saved) return false;
+    const before = JSON.stringify(state.follows);
+    state = migrate(storage.get(FOLLOWS_KEY));
+    return JSON.stringify(state.follows) !== before;
   };
 
   return {
@@ -77,20 +87,24 @@ export function createFollowsStore(storage, now = () => new Date()) {
     has: (id) => state.follows.some((f) => f.playerId === String(id)),
     add(id) {
       id = String(id);
-      if (state.follows.some((f) => f.playerId === id)) return false;
+      const changed = sync();
+      if (state.follows.some((f) => f.playerId === id)) { if (changed) tell(); return false; }
       state.follows.push({ playerId: id, at: now().toISOString(), notify: false });
       save();
       return true;
     },
     remove(id) {
       id = String(id);
+      const changed = sync();
       const n = state.follows.length;
       state.follows = state.follows.filter((f) => f.playerId !== id);
       if (state.follows.length !== n) { save(); return true; }
+      if (changed) tell();
       return false;
     },
     /** Union with another list (the share-link "Merge"). Returns how many were new. */
     merge(ids) {
+      const changed = sync();
       let added = 0;
       for (const id of ids) {
         const s = String(id);
@@ -99,11 +113,12 @@ export function createFollowsStore(storage, now = () => new Date()) {
           added += 1;
         }
       }
-      if (added) save();
+      if (added) save(); else if (changed) tell();
       return added;
     },
     /** Replace everything with another list (the share-link "Replace"). */
     replace(ids) {
+      sync();                  // everything goes, but a list saved by a newer page must still not be overwritten
       const at = now().toISOString();
       const seen = new Set();
       state.follows = [];
@@ -115,9 +130,17 @@ export function createFollowsStore(storage, now = () => new Date()) {
       }
       save();
     },
+    /** Read the saved list again; tells the page only if it changed. */
+    reload() { if (sync()) tell(); },
     subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },
     get readOnly() { return state.readOnly; },
   };
+}
+
+/** Keep an open page's follows current: another tab saved some, or the browser's Back button brought this page back. */
+export function keepFollowsFresh(follows, win = window) {
+  win.addEventListener("storage", (e) => { if (e.key === null || e.key === FOLLOWS_KEY) follows.reload(); });
+  win.addEventListener("pageshow", (e) => { if (e.persisted) follows.reload(); });
 }
 
 // ── share codes ─────────────────────────────────────────────────────────────

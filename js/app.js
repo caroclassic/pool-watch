@@ -8,7 +8,7 @@ import {
   scheduleIndex, calendarBounds, farDayKind,
   nextMatchFor, emptyDayInfo, pageLate, followedChanges, rolledOver, nextAnchorToday,
 } from "./model.js";
-import { createStorage, createFollowsStore, createFlags, parseHash, buildHash, decodeShare, readLegacyFollows } from "./storage.js";
+import { createStorage, createFollowsStore, keepFollowsFresh, createFlags, parseHash, buildHash, decodeShare, readLegacyFollows } from "./storage.js";
 import { indexPlayers, chipName } from "./players-model.js";
 import { etDateKey, dayHeader, dayHeading, weekdayLong, relativeMinutes, localTime, addDays } from "./time.js";
 import { INTRO, LINEUP_NOTE, CALENDAR, EMPTY, ERRORS, FEEDBACK_EMAIL, FEEDBACK_SUBJECT, DISCLAIMER } from "./copy.js";
@@ -451,6 +451,7 @@ function boot() {
   $("legend-btn").addEventListener("click", (e) => legendSheet({ from: e.currentTarget }));
   $("follow-btn").addEventListener("click", (e) => openFollowing(e.currentTarget));
   follows.subscribe(() => render());
+  keepFollowsFresh(follows);
   window.addEventListener("hashchange", () => {
     const hash = parseHash(location.hash);
     if (hash.f) handleShare(hash.f);
